@@ -238,7 +238,3 @@ def init_db():
         conn.commit()
         conn.close()
         print("SQLite database initialized successfully.")
-
-
-# Auto-initialize on import
-init_db()

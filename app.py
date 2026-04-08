@@ -1,6 +1,7 @@
 """CareSync - Multi-Agent Elder Care Coordinator API."""
 import os
 import uuid
+from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -11,10 +12,19 @@ from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
 from agents.coordinator import coordinator
-from database.db import execute_query
+from database.db import execute_query, init_db
+
+
+# --- Lifespan (init DB after port is open) ---
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
+
 
 # --- App Setup ---
 app = FastAPI(
+    lifespan=lifespan,
     title="CareSync API",
     description="Multi-Agent AI system for elder & family care coordination",
     version="1.0.0"
@@ -131,4 +141,5 @@ async def health_check():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8080)
+    port = int(os.environ.get("PORT", 8080))
+    uvicorn.run(app, host="0.0.0.0", port=port)
